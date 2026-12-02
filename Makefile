@@ -29,6 +29,7 @@ CLI_ASSET_WINDOWS_ARM64 := $(DIST)/sni-spoofing-windows-arm64.exe
 CLI_ASSET_LINUX_AMD64 := $(DIST)/sni-spoofing-linux-amd64
 CLI_ASSET_LINUX_ARM64 := $(DIST)/sni-spoofing-linux-arm64
 CLI_ASSET_LINUX_ARMV7 := $(DIST)/sni-spoofing-linux-armv7
+CLI_ASSET_LINUX_ARMV5_XSCALE_KIRKWOOD := $(DIST)/sni-spoofing-linux-armv5-xscale-kirkwood
 CLI_ASSET_LINUX_MIPSLE := $(DIST)/sni-spoofing-linux-mipsle
 CLI_ASSET_LINUX_MIPS := $(DIST)/sni-spoofing-linux-mips
 CLI_ASSET_DARWIN_AMD64 := $(DIST)/sni-spoofing-darwin-amd64
@@ -42,13 +43,13 @@ GUI_ASSET_WINDOWS_ARM64 := $(DIST)/sni-spoofing-gui-windows-arm64.exe
 GUI_ASSET_DARWIN := $(DIST)/sni-spoofing-gui-darwin-universal.zip
 
 .PHONY: help all dist dist-checksums clean mod test build \
-	windows-amd64 windows-arm64 linux-amd64 linux-arm64 linux-armv7 linux-mipsle linux-mips \
+	windows-amd64 windows-arm64 linux-amd64 linux-arm64 linux-armv7 linux-armv5-xscale-kirkwood linux-mipsle linux-mips \
 	darwin-amd64 darwin-arm64 \
 	install-wails deps-linux gui-frontend \
 	gui gui-windows-amd64 gui-windows-arm64 gui-linux-amd64 gui-linux-arm64 \
 	gui-darwin-universal gui-dist \
 	cli-asset-windows-amd64 cli-asset-windows-arm64 \
-	cli-asset-linux-amd64 cli-asset-linux-arm64 cli-asset-linux-armv7 \
+	cli-asset-linux-amd64 cli-asset-linux-arm64 cli-asset-linux-armv7 cli-asset-linux-armv5-xscale-kirkwood \
 	cli-asset-linux-mipsle cli-asset-linux-mips \
 	cli-asset-darwin-amd64 cli-asset-darwin-arm64 \
 	gui-asset-linux-amd64 gui-asset-linux-arm64 \
@@ -67,6 +68,7 @@ help:
 	@echo "  make linux-amd64    Linux targets -> $(DIST)/sni-spoofing-linux-*"
 	@echo "  make linux-arm64"
 	@echo "  make linux-armv7    (GOARM=7)"
+	@echo "  make linux-armv5-xscale-kirkwood (GOARM=5, Kirkwood / ARMv5TE)"
 	@echo "  make linux-mipsle   (GOMIPS=softfloat)"
 	@echo "  make linux-mips     (GOMIPS=softfloat)"
 	@echo "  make darwin-amd64   macOS Intel  -> $(DIST)/sni-spoofing-darwin-amd64"
@@ -132,6 +134,12 @@ linux-armv7:
 	CGO_ENABLED=$(CGO_ENABLED) GOOS=linux GOARCH=arm GOARM=7 \
 		go build -ldflags "$(LDFLAGS)" -o $(DIST)/sni-spoofing-linux-armv7 .
 
+# 32-bit ARMv5TE soft-float binary for Marvell Kirkwood / XScale-based OpenWrt devices.
+linux-armv5-xscale-kirkwood:
+	@mkdir -p $(DIST)
+	CGO_ENABLED=$(CGO_ENABLED) GOOS=linux GOARCH=arm GOARM=5 \
+		go build -ldflags "$(LDFLAGS)" -o $(CLI_ASSET_LINUX_ARMV5_XSCALE_KIRKWOOD) .
+
 linux-mipsle:
 	@mkdir -p $(DIST)
 	CGO_ENABLED=$(CGO_ENABLED) GOOS=linux GOARCH=mipsle GOMIPS=softfloat \
@@ -152,7 +160,7 @@ darwin-arm64:
 	CGO_ENABLED=$(CGO_ENABLED) GOOS=darwin GOARCH=arm64 \
 		go build -ldflags "$(LDFLAGS)" -o $(DIST)/sni-spoofing-darwin-arm64 .
 
-dist all: windows-amd64 windows-arm64 linux-amd64 linux-arm64 linux-armv7 linux-mipsle linux-mips darwin-amd64 darwin-arm64
+dist all: windows-amd64 windows-arm64 linux-amd64 linux-arm64 linux-armv7 linux-armv5-xscale-kirkwood linux-mipsle linux-mips darwin-amd64 darwin-arm64
 	@echo "Done. Binaries in $(DIST)/"
 	@ls -lh $(DIST)/
 
@@ -173,6 +181,9 @@ cli-asset-linux-arm64:
 
 cli-asset-linux-armv7:
 	@echo $(CLI_ASSET_LINUX_ARMV7)
+
+cli-asset-linux-armv5-xscale-kirkwood:
+	@echo $(CLI_ASSET_LINUX_ARMV5_XSCALE_KIRKWOOD)
 
 cli-asset-linux-mipsle:
 	@echo $(CLI_ASSET_LINUX_MIPSLE)
