@@ -22,6 +22,7 @@ At minimum, provide `-listen` and `-connect`. Use `-fake-sni` when `-connect` is
 Platform-specific notes (CLI only):
 
 - **Linux/OpenWrt:** run as `root` or with `sudo`.
+- **OpenWrt on Marvell Kirkwood / XScale (ARMv5TE):** use the `sni-spoofing-linux-armv5-xscale-kirkwood` release binary.
 - **macOS:** run with `sudo`; BPF requires root privileges.
 - **Windows:** run as Administrator.
 
@@ -288,7 +289,7 @@ make dist-checksums   # after dist + gui-dist if you want GUI in SHA256SUMS too
 make clean
 ```
 
-**CLI** (`make dist`): `sni-spoofing-windows-amd64.exe`, `sni-spoofing-windows-arm64.exe`, `sni-spoofing-linux-*`, `sni-spoofing-darwin-*` — via `make windows-amd64`, `windows-arm64`, `linux-amd64`, `linux-arm64`, `linux-armv7`, `linux-mipsle`, `linux-mips`, `darwin-amd64`, `darwin-arm64`
+**CLI** (`make dist`): `sni-spoofing-windows-amd64.exe`, `sni-spoofing-windows-arm64.exe`, `sni-spoofing-linux-*`, `sni-spoofing-darwin-*` — via `make windows-amd64`, `windows-arm64`, `linux-amd64`, `linux-arm64`, `linux-armv7`, `linux-armv5-xscale-kirkwood`, `linux-mipsle`, `linux-mips`, `darwin-amd64`, `darwin-arm64`. The Kirkwood target uses Go's `GOARCH=arm GOARM=5` (32-bit ARMv5TE, soft-float) settings.
 
 **GUI** (`dist/`): `sni-spoofing-gui-linux-amd64`, `sni-spoofing-gui-linux-arm64`, `sni-spoofing-gui-windows-amd64.exe`, `sni-spoofing-gui-windows-arm64.exe`, `sni-spoofing-gui-darwin-universal.zip` — via `make gui-linux-amd64`, `gui-linux-arm64`, `gui-windows-amd64`, `gui-windows-arm64`, `gui-darwin-universal`.
 
