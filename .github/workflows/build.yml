@@ -6,9 +6,33 @@ on:
     types: [published]
 
 jobs:
+  # Create one uniquely versioned release for each manual build.
+  create-manual-release:
+    name: Create versioned manual-build release
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - name: Create unique release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          release_tag="manual-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$release_tag" \
+            --target "$GITHUB_SHA" \
+            --title "Manual build ${GITHUB_RUN_NUMBER} (attempt ${GITHUB_RUN_ATTEMPT})" \
+            --notes "Automatically generated binaries from workflow run ${GITHUB_RUN_NUMBER}."
+          echo "tag=$release_tag" >> "$GITHUB_OUTPUT"
+
   # Manual runs: one matrix job per CLI binary (same pattern as build-gui).
   build-cli:
     name: Build CLI (${{ matrix.target }})
+    needs: create-manual-release
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
@@ -74,18 +98,14 @@ jobs:
           name: sni-spoofing-${{ matrix.target }}
           path: ${{ steps.stage.outputs.asset }}
 
-      - name: Upload binary to latest GitHub release
+      - name: Upload binary to this build's GitHub release
         if: github.event_name == 'workflow_dispatch'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.create-manual-release.outputs.release_tag }}
         run: |
           set -euo pipefail
-          release_tag="$(gh release view --json tagName --jq .tagName)"
-          if [ -z "$release_tag" ]; then
-            echo "No published GitHub release was found. Create a release first."
-            exit 1
-          fi
-          gh release upload "$release_tag" "${{ steps.stage.outputs.asset }}" --clobber
+          gh release upload "$RELEASE_TAG" "${{ steps.stage.outputs.asset }}"
 
   # Releases: one job builds every CLI target and uploads to the GitHub release.
   build-cli-release:
