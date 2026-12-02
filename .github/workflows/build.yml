@@ -30,6 +30,9 @@ jobs:
           - target: linux-armv7
             make_target: linux-armv7
             asset_target: cli-asset-linux-armv7
+          - target: linux-armv5-xscale-kirkwood
+            make_target: linux-armv5-xscale-kirkwood
+            asset_target: cli-asset-linux-armv5-xscale-kirkwood
           - target: linux-mipsle
             make_target: linux-mipsle
             asset_target: cli-asset-linux-mipsle
